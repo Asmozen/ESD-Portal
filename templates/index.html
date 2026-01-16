@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}ESD Portal - Home{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <!-- Page Header -->
+        <div class="text-center mb-5">
+            <h1 class="display-4">ESD Data Portal</h1>
+            <p class="lead text-muted">Ionizer Performance Tracking System - Phase 1</p>
+        </div>
+
+        <!-- Quick Stats Card (populated via JavaScript) -->
+        <div class="card mb-4 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">System Overview</h5>
+                <div class="row text-center" id="stats-container">
+                    <div class="col-md-3">
+                        <h3 class="text-primary" id="total-ionizers">-</h3>
+                        <p class="text-muted">Registered Ionizers</p>
+                    </div>
+                    <div class="col-md-3">
+                        <h3 class="text-success" id="total-measurements">-</h3>
+                        <p class="text-muted">Total Measurements</p>
+                    </div>
+                    <div class="col-md-3">
+                        <h3 class="text-info" id="this-month">-</h3>
+                        <p class="text-muted">This Month</p>
+                    </div>
+                    <div class="col-md-3">
+                        <h3 class="text-warning" id="compliance-rate">-</h3>
+                        <p class="text-muted">Compliance Rate</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Cards -->
+        <div class="row g-4">
+            <!-- Data Entry Card -->
+            <div class="col-md-6">
+                <div class="card h-100 shadow-sm hover-card">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="bi bi-clipboard-data"></i> ESD Checklist
+                        </h5>
+                        <p class="card-text">
+                            Enter monthly, quarterly, or annual ionizer performance data. 
+                            Track decay times and balance measurements for compliance monitoring.
+                        </p>
+                        <a href="/checklist" class="btn btn-primary">Go to Checklist</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports Card -->
+            <div class="col-md-6">
+                <div class="card h-100 shadow-sm hover-card">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="bi bi-graph-up"></i> ESD Reports
+                        </h5>
+                        <p class="card-text">
+                            View performance trends, histograms, and control charts. 
+                            Generate checklist reports with PASS/FAIL status for compliance audits.
+                        </p>
+                        <a href="/reports" class="btn btn-success">View Reports</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Information Panel -->
+        <div class="card mt-4 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">About This System</h5>
+                <p>
+                    This ESD Data Portal is designed for tracking ionizer performance according to 
+                    ANSI/ESD S20.20 standards. The system maintains historical data for trend analysis 
+                    and compliance verification.
+                </p>
+                <ul class="mb-0">
+                    <li>Register ionizers with unique IDs</li>
+                    <li>Record monthly, quarterly, and annual measurements</li>
+                    <li>View performance trends and statistical analysis</li>
+                    <li>Generate compliance reports with PASS/FAIL indicators</li>
+                    <li>Maintain minimum 12 months of historical data</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Load dashboard statistics on page load
+document.addEventListener('DOMContentLoaded', function() {
+    loadDashboardStats();
+});
+
+async function loadDashboardStats() {
+    try {
+        // Fetch ionizer count
+        const ionizersResp = await fetch('/api/ionizer/list');
+        const ionizersData = await ionizersResp.json();
+        document.getElementById('total-ionizers').textContent = ionizersData.count || 0;
+
+        // Fetch recent measurements (last 30 days for "this month")
+        const today = new Date();
+        const lastMonth = new Date(today);
+        lastMonth.setDate(today.getDate() - 30);
+        
+        const startDate = lastMonth.toISOString().split('T')[0];
+        const endDate = today.toISOString().split('T')[0];
+        
+        // Get all measurements
+        const allMeasurementsResp = await fetch(`/api/report/checklist?frequency=Monthly`);
+        const allMeasurementsData = await allMeasurementsResp.json();
+        
+        if (allMeasurementsData.success && allMeasurementsData.data) {
+            document.getElementById('total-measurements').textContent = allMeasurementsData.summary.total_records;
+            
+            // Calculate this month's count
+            const thisMonthCount = allMeasurementsData.data.filter(m => {
+                return m.measurement_date >= startDate;
+            }).length;
+            document.getElementById('this-month').textContent = thisMonthCount;
+            
+            // Show compliance rate
+            document.getElementById('compliance-rate').textContent = 
+                allMeasurementsData.summary.pass_rate + '%';
+        }
+    } catch (error) {
+        console.error('Error loading dashboard stats:', error);
+    }
+}
+</script>
+{% endblock %}
+
+<!--
+WHY this design:
+- Dashboard approach: Gives users immediate insight into system status
+- Card-based navigation: Clear, touch-friendly interface
+- Real-time stats: Shows actual data from database, not hardcoded values
+- Responsive grid: Works on tablets and mobile devices
+- Progressive enhancement: Page loads first, then stats populate
+-->

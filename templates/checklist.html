@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}ESD Checklist{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h2 class="mb-4">ESD Checklist</h2>
+
+        <!-- Selection Card -->
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Select ESD Item and Frequency</h5>
+                
+                <form id="checklist-form">
+                    <!-- ESD Item Selection -->
+                    <div class="mb-3">
+                        <label for="esd-item" class="form-label">ESD Item</label>
+                        <select class="form-select" id="esd-item" required>
+                            <option value="">Choose...</option>
+                            <option value="ionizer" selected>Ionizer</option>
+                            <!-- Future items will be added here:
+                            <option value="cgm">Continuous Ground Monitor (CGM)</option>
+                            <option value="grounding">Grounding Equipment</option>
+                            <option value="workstation">Workstation Resistivity</option>
+                            -->
+                        </select>
+                        <div class="form-text">
+                            Phase 1 supports Ionizer only. Additional items will be added in future phases.
+                        </div>
+                    </div>
+
+                    <!-- Frequency Selection -->
+                    <div class="mb-3">
+                        <label for="frequency" class="form-label">Frequency</label>
+                        <select class="form-select" id="frequency" required>
+                            <option value="">Choose...</option>
+                            <option value="Monthly" selected>Monthly</option>
+                            <option value="Quarterly">Quarterly</option>
+                            <option value="Annually">Annually</option>
+                        </select>
+                        <div class="form-text">
+                            Select measurement frequency based on your calibration schedule.
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            Proceed to Data Entry
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Information Panel -->
+        <div class="card mt-4">
+            <div class="card-body">
+                <h6 class="card-title">Measurement Frequency Guidelines</h6>
+                <dl class="row mb-0">
+                    <dt class="col-sm-3">Monthly</dt>
+                    <dd class="col-sm-9">Standard verification for active production areas</dd>
+                    
+                    <dt class="col-sm-3">Quarterly</dt>
+                    <dd class="col-sm-9">Low-volume or controlled environment areas</dd>
+                    
+                    <dt class="col-sm-3">Annually</dt>
+                    <dd class="col-sm-9">Archive or low-risk areas requiring minimal monitoring</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.getElementById('checklist-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const esdItem = document.getElementById('esd-item').value;
+    const frequency = document.getElementById('frequency').value;
+    
+    // Validate selections
+    if (!esdItem || !frequency) {
+        alert('Please select both ESD item and frequency');
+        return;
+    }
+    
+    // Route to appropriate data entry page
+    // WHY: Different ESD items will have different data entry forms in future phases
+    if (esdItem === 'ionizer') {
+        // Pass frequency as URL parameter for pre-filling
+        window.location.href = `/ionizer/entry?frequency=${frequency}`;
+    } else {
+        alert('This ESD item is not yet implemented in Phase 1');
+    }
+});
+</script>
+{% endblock %}
+
+<!--
+WHY this design:
+- Two-step selection: Prevents confusion about what data to enter
+- Frequency pre-selection: Will auto-populate in data entry form
+- Extensibility: Easy to add more ESD items by adding <option> elements
+- Clear routing: Different items route to different forms
+- User guidance: Frequency guidelines help users make correct selection
+-->

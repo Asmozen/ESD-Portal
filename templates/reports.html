@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}ESD Reports{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4">ESD Reports</h2>
+
+        <!-- Report Selection Card -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h5 class="card-title">Report Configuration</h5>
+                
+                <div class="row">
+                    <!-- Report Type -->
+                    <div class="col-md-3">
+                        <label for="report-type" class="form-label">Report Type</label>
+                        <select class="form-select" id="report-type">
+                            <option value="performance">Ionizer Performance Report</option>
+                            <option value="checklist">Ionizer Checklist Report</option>
+                        </select>
+                    </div>
+
+                    <!-- Frequency -->
+                    <div class="col-md-3">
+                        <label for="report-frequency" class="form-label">Frequency</label>
+                        <select class="form-select" id="report-frequency">
+                            <option value="Monthly" selected>Monthly</option>
+                            <option value="Quarterly">Quarterly</option>
+                            <option value="Annually">Annually</option>
+                        </select>
+                    </div>
+
+                    <!-- Ionizer Filter (for performance report) -->
+                    <div class="col-md-3" id="ionizer-filter-container">
+                        <label for="report-ionizer" class="form-label">Ionizer (Optional)</label>
+                        <select class="form-select" id="report-ionizer">
+                            <option value="">All Ionizers</option>
+                        </select>
+                    </div>
+
+                    <!-- Parameter Selection (for performance report) -->
+                    <div class="col-md-3" id="parameter-container">
+                        <label for="report-parameter" class="form-label">Parameter</label>
+                        <select class="form-select" id="report-parameter">
+                            <option value="decay_positive">+Decay</option>
+                            <option value="decay_negative">-Decay</option>
+                            <option value="balance_positive">+Balance</option>
+                            <option value="balance_negative">-Balance</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row mt-3">
+                    <!-- Date Range -->
+                    <div class="col-md-3">
+                        <label for="start-date" class="form-label">Start Date</label>
+                        <input type="date" class="form-control" id="start-date">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="end-date" class="form-label">End Date</label>
+                        <input type="date" class="form-control" id="end-date">
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <button class="btn btn-primary w-100" id="generate-report-btn">
+                            Generate Report
+                        </button>
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <button class="btn btn-outline-secondary w-100" id="clear-dates-btn">
+                            Clear Dates
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Report Output Area -->
+        <div id="report-output"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/reports.js') }}"></script>
+{% endblock %}
+
+<!--
+WHY this design:
+- All report controls in one card: Single interface for all configurations
+- Dynamic form fields: Parameter selection only shows for performance reports
+- Date range optional: Allows viewing all data or specific periods
+- Ionizer filter: Can analyze single ionizer or compare all
+- Clear separation: Configuration at top, results below
+- Responsive grid: Works on tablets and desktop
+-->
